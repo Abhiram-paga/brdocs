@@ -83,10 +83,6 @@ No build step and no dependencies. Tests use the built-in `node:test` runner.
 
 Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); the issues labelled `good first issue` are meant for newcomers.
 
-## About AI assistance
-
-Parts of this project were written with the help of AI coding tools (Claude Code), then reviewed, run and edited by me. The tests are what I trust, not the tool that wrote the code. If you spot a mistake, please open an issue regardless of who or what wrote the line.
-
 ## License
 
 MIT

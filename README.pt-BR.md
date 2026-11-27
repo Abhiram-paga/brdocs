@@ -60,10 +60,6 @@ npm test
 
 Sem build e sem dependências. Veja o [CONTRIBUTING.md](CONTRIBUTING.md) para contribuir.
 
-## Sobre o uso de IA
-
-Parte do código foi escrita com ajuda de ferramentas de IA (Claude Code) e depois revisada, executada e editada por mim. O que garante a qualidade são os testes, não a ferramenta.
-
 ## Licença
 
 MIT

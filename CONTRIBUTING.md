@@ -27,10 +27,6 @@ No install step, no dependencies. Needs Node 20+.
 - Comments should explain *why*, not repeat the code.
 - Don't add a dependency without opening an issue first.
 
-## Using AI tools
-
-Fine by me, I use them too. What I ask is that you read, run and understand what you submit, and mention the tool in the PR description. A PR the author can't explain won't be merged, whoever (or whatever) typed it.
-
 ## Reporting bugs
 
 Use the bug template. For CPF/CNPJ bugs, a failing input and what you expected is the best report possible. Don't paste real people's or companies' documents in public issues, use generated ones.
