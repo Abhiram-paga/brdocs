@@ -130,3 +130,48 @@ test('cnh: cnhCheckDigits throws on a base that is not 9 digits', () => {
   assert.throws(() => cnhCheckDigits('1234567890'), TypeError);
   assert.throws(() => cnhCheckDigits('12345678a'), TypeError);
 });
+
+// Independent oracle: the same check digits computed with a different scheme
+// (weights 2..10 for the first digit, then 3..11 plus 2 times the first digit
+// for the second, no discount, and "11 - remainder, but 0 for a remainder of
+// 0 or 1"). This is how validation-br (TypeScript) and phenpessoa/br (Go)
+// formulate it. Written here from the arithmetic, not copied from them.
+//
+// What this proves: the discount-based code in src/cnh.js and this different
+// weights-and-remainder scheme give identical digits on 20,000 seeded bases.
+// They are algebraically equivalent modulo 11, so a typo in a weight, the
+// discount or the 10/negative handling would show up here.
+//
+// What this does NOT prove: that either scheme is the official CNH rule.
+// CONTRAN Resolution 886/2021 only names "modulo 11" (remainder 0 or 1 gives
+// digit 0) and publishes no weights. Both schemes come from public libraries,
+// and this test cannot catch a mistake those libraries share.
+function oracleCnhCheckDigits(base9) {
+  const toDigit = (sum) => (sum % 11 < 2 ? 0 : 11 - (sum % 11));
+  const nums = [...base9].map(Number);
+  const first = toDigit(nums.reduce((acc, n, i) => acc + n * (i + 2), 0));
+  const second = toDigit(
+    nums.reduce((acc, n, i) => acc + n * (i + 3), 0) + 2 * first,
+  );
+  return `${first}${second}`;
+}
+
+test('cnh: check digits agree with an independent weights 2..10 / 3..11 oracle', () => {
+  const rnd = seeded(2026);
+  for (let i = 0; i < 20000; i++) {
+    let base = '';
+    for (let j = 0; j < 9; j++) base += Math.floor(rnd() * 10);
+    assert.equal(cnhCheckDigits(base), oracleCnhCheckDigits(base), `base ${base}`);
+  }
+});
+
+test('cnh: second digit of -1 (discount 2, sum mod 11 = 1) becomes 0', () => {
+  // 000000182: first digit raw remainder is 10 (becomes 0, discount 2) and the
+  // second sum mod 11 is 1, so 1 - 2 = -1 -> +11 = 10 -> 0. Python, TypeScript
+  // and Go give "00" too. Respect/Validation (PHP) stops at 10 and would
+  // reject every number that reaches this case, so we follow the majority.
+  assert.equal(cnhCheckDigits('000000182'), '00');
+  assert.equal(oracleCnhCheckDigits('000000182'), '00');
+  assert.equal(isValidCnh('00000018200'), true);
+  assert.equal(isValidCnh('00000018210'), false);
+});
