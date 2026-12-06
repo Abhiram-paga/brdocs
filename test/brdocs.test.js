@@ -4,6 +4,7 @@ import {
   isValidCpf, formatCpf, generateCpf, cpfCheckDigits,
   isValidCnpj, formatCnpj, generateCnpj, cleanCnpj, cnpjCheckDigits,
   isValidCep, formatCep,
+  isValidCnh, cnhCheckDigits,
 } from '../src/index.js';
 
 // tiny seeded rng so generator tests are repeatable
@@ -92,4 +93,40 @@ test('cep: shape checks and formatting', () => {
   assert.equal(isValidCep('01310-10a'), false);
   assert.equal(formatCep('01310100'), '01310-100');
   assert.throws(() => formatCep('1234'), TypeError);
+});
+
+test('cnh: accepts generated valid numbers, with and without punctuation', () => {
+  assert.equal(isValidCnh('00000007474'), true);
+  assert.equal(isValidCnh('000.000.074-74'), true);
+  assert.equal(isValidCnh('000 000 074 74'), true);
+});
+
+test('cnh: check digits cover every branch of the algorithm', () => {
+  assert.equal(cnhCheckDigits('000000074'), '74'); // plain case
+  assert.equal(cnhCheckDigits('000000037'), '20'); // second digit is 10, becomes 0
+  assert.equal(cnhCheckDigits('000000999'), '05'); // first digit is 10, becomes 0 with discount 2
+  assert.equal(cnhCheckDigits('000001073'), '00'); // discount makes the second digit negative, add 11
+  assert.equal(isValidCnh('00000003720'), true);
+  assert.equal(isValidCnh('00000099905'), true);
+  assert.equal(isValidCnh('00000107300'), true);
+});
+
+test('cnh: rejects wrong check digits, wrong length, repeated digits, junk', () => {
+  assert.equal(isValidCnh('00000007475'), false); // second digit off
+  assert.equal(isValidCnh('00000007484'), false); // first digit off
+  assert.equal(isValidCnh('0000000747'), false); // too short
+  assert.equal(isValidCnh('000000074744'), false); // too long
+  assert.equal(isValidCnh('11111111111'), false);
+  assert.equal(isValidCnh('00000000000'), false);
+  assert.equal(isValidCnh('0000000747a'), false);
+  assert.equal(isValidCnh(''), false);
+  assert.equal(isValidCnh(7474), false);
+  assert.equal(isValidCnh(null), false);
+  assert.equal(isValidCnh(undefined), false);
+});
+
+test('cnh: cnhCheckDigits throws on a base that is not 9 digits', () => {
+  assert.throws(() => cnhCheckDigits('12345678'), TypeError);
+  assert.throws(() => cnhCheckDigits('1234567890'), TypeError);
+  assert.throws(() => cnhCheckDigits('12345678a'), TypeError);
 });

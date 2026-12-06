@@ -59,6 +59,8 @@ These generators produce numbers that pass the check digit rules. They are not r
 | `cnpjCheckDigits(base12)` | The two check digits for a 12 character base. |
 | `isValidCep(value)` | Shape check only (`01310-100` or `01310100`). There is no check digit in a CEP. |
 | `formatCep(value)` | `00000-000`. |
+| `isValidCnh(value)` | CNH (driver's licence): 11 digits, two check digits. Accepts punctuation, rejects repeated digits. |
+| `cnhCheckDigits(base9)` | The two check digits for a 9 digit base. Throws `TypeError` otherwise. |
 
 TypeScript types are included (`src/index.d.ts`).
 
@@ -69,7 +71,7 @@ Same modulo-11 as before, same weights. The only change is that each character c
 ## What it does not do
 
 - It does not check that a CPF/CNPJ/CEP **exists**. Only that it is well formed. For real lookups use the Receita Federal / BrasilAPI / ViaCEP.
-- No phone numbers, RG, PIS or CNH (yet, see the issues).
+- No phone numbers, RG or PIS (yet, see the issues).
 
 ## Development
 

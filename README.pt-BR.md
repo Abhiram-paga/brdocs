@@ -19,7 +19,7 @@ Precisa de Node 20 ou superior. É ESM puro e também roda no navegador.
 ## Uso
 
 ```js
-import { isValidCpf, isValidCnpj, formatCnpj, isValidCep } from 'brdocs';
+import { isValidCpf, isValidCnpj, formatCnpj, isValidCep, isValidCnh } from 'brdocs';
 
 isValidCpf('529.982.247-25');      // true
 isValidCpf('111.111.111-11');      // false (dígitos repetidos passam na conta, mas não existem)
@@ -29,6 +29,7 @@ isValidCnpj('12.ABC.345/01DE-35'); // true  (formato alfanumérico)
 
 formatCnpj('12abc34501de35');      // '12.ABC.345/01DE-35'
 isValidCep('01310-100');           // true
+isValidCnh('00000007474');         // true  (CNH, só dígitos verificadores)
 ```
 
 Para gerar valores válidos em testes e seeds:
@@ -51,6 +52,7 @@ Os números gerados passam na regra do dígito verificador, mas não pertencem a
 
 - Não verifica se o documento **existe**, só se está bem formado.
 - CEP só tem validação de formato, porque não há dígito verificador.
+- CNH: `isValidCnh` valida os dois dígitos verificadores (11 dígitos); `cnhCheckDigits(base9)` calcula os dígitos de uma base de 9.
 
 ## Desenvolvimento
 
